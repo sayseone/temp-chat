@@ -1,6 +1,6 @@
 // Nothing is saved: everything disappears when the tab is closed or refreshed.
 
-const PREFIX = "tempchat-v4-";        // avoids clashes with other apps on the shared server
+const PREFIX = "tempchat-v5-";        // avoids clashes with other apps on the shared server
 const MAX_FILE = 50 * 1024 * 1024;    // 50 MB per file
 const CHUNK = 64 * 1024;              // files are sent in small pieces
 const WINDOW = 1024 * 1024;           // how far the sender may run ahead of the receiver
@@ -164,6 +164,7 @@ $("loginForm").addEventListener("submit", (event) => {
     setAvatar($("myAvatar"), name);
     if (!chatting && $("chatScreen").hidden) showScreen("homeScreen");
     checkFriend();
+    joinLobby();
   });
 
   me.on("connection", (conn) => me === peer && handleRequest(conn));
@@ -179,7 +180,8 @@ $("loginForm").addEventListener("submit", (event) => {
   me.on("error", (error) => {
     if (me !== peer) return;
     if (error.type === "peer-unavailable") {
-      if (current && !chatting) stopRequest("User not found. Check the username and ask your friend to stay online.");
+      if (String(error.message).includes(LOBBY_ID)) lobbyMissing();
+      else if (current && !chatting) stopRequest("User not found. Check the username and ask your friend to stay online.");
     } else if (error.type === "unavailable-id") {
       goOffline("That username is in use. Choose another or try again shortly.");
     } else if (!$("loginScreen").hidden) {
@@ -192,6 +194,7 @@ $("loginForm").addEventListener("submit", (event) => {
 
 function goOffline(message) {
   const old = peer;
+  leaveLobby();
   peer = null;
   if (current) stopRequest();
   clearIncoming();
@@ -221,7 +224,11 @@ $("inviteButton").addEventListener("click", async () => {
 
 $("searchForm").addEventListener("submit", (event) => {
   event.preventDefault();
-  const name = readName($("friendInput"));
+  requestChat(readName($("friendInput")));
+});
+
+// Ask someone to chat. The name comes from the search box or the online list.
+function requestChat(name) {
   if (!isValid(name) || name === myName || current || incoming) return;
   if (peer.disconnected) return toast("Reconnecting to the server. Try again in a moment.");
 
@@ -234,7 +241,7 @@ $("searchForm").addEventListener("submit", (event) => {
     () => cancelRequest("No answer. Your friend may be busy, or the network blocked the connection."),
     45000
   );
-});
+}
 
 // Forget my outgoing request.
 function stopRequest(message) {
@@ -712,7 +719,23 @@ EMOJIS.forEach((emoji) => {
 let call = null;                  // the call that is ringing or running
 const endedCalls = new Set();     // calls cancelled before they reached me
 
-let preferredMic = null;          // microphone chosen in this call screen (not saved)
+// The microphone choice is the only thing remembered in this browser (never chats or files).
+const MIC_KEY = "tempchat-mic";
+function rememberMic(id) {
+  try {
+    if (id) localStorage.setItem(MIC_KEY, id);
+    else localStorage.removeItem(MIC_KEY);
+  } catch {
+    // Storage may be blocked. The app works without it.
+  }
+}
+let preferredMic = (() => {
+  try {
+    return localStorage.getItem(MIC_KEY);
+  } catch {
+    return null;
+  }
+})();
 
 // Clean voice settings. Laptops often have several microphones, so the choice can be changed.
 function micSettings(deviceId) {
@@ -759,7 +782,9 @@ function startMeter(mine) {
     // Nothing heard for a while: probably the wrong microphone.
     if (Date.now() - loud > 7000 && !mine.warned) {
       mine.warned = true;
-      toast("Your microphone seems silent. Choose another one from the list on the call screen.");
+      toast(track.muted
+        ? "Your computer is blocking the microphone. Tap the wrench next to the level bar for help."
+        : "Your microphone seems silent. Tap the wrench next to the level bar to test it.");
     }
   }, 100);
 }
@@ -781,7 +806,7 @@ async function fillMicList(mine) {
   $("micSelect").hidden = mics.length < 2;
 }
 
-async function changeMic() {
+async function useMic(id) {
   const mine = call;
   if (!mine || !mine.stream || mine.switchingMic) return;
   const old = mine.stream.getAudioTracks()[0];
@@ -790,7 +815,7 @@ async function changeMic() {
   mine.switchingMic = true;
   const wasOn = old.enabled;
   try {
-    const fresh = await navigator.mediaDevices.getUserMedia({ audio: micSettings($("micSelect").value) });
+    const fresh = await navigator.mediaDevices.getUserMedia({ audio: micSettings(id) });
     const track = fresh.getAudioTracks()[0];
     if (call !== mine) return track.stop();
     track.enabled = wasOn;
@@ -798,18 +823,19 @@ async function changeMic() {
     mine.stream.removeTrack(old);
     old.stop();
     mine.stream.addTrack(track);
-    preferredMic = $("micSelect").value;
+    preferredMic = id;
+    rememberMic(id);
     mine.warned = false;
     startMeter(mine);
   } catch {
     toast("Could not use that microphone.");
-    fillMicList(mine);
   } finally {
     mine.switchingMic = false;
+    fillMicList(mine);
   }
 }
 
-$("micSelect").addEventListener("change", changeMic);
+$("micSelect").addEventListener("change", () => useMic($("micSelect").value));
 
 function newCall(id, video) {
   if (recording) {
@@ -1152,6 +1178,7 @@ window.addEventListener("beforeunload", (event) => {
 
 // Tell the other side and free the username when the tab closes.
 window.addEventListener("pagehide", () => {
+  leaveLobby();
   if (peer) peer.destroy();
 });
 

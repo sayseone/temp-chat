@@ -1389,3 +1389,153 @@ button.send {
 .mini #micCheck {
   display: none;
 }
+
+/* ---------- Online users ---------- */
+.online-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.show-me {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.show-me input {
+  width: auto;
+  accent-color: var(--accent);
+}
+
+#onlineList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 230px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  text-align: left;
+}
+
+#onlineList li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.avatar.small {
+  width: 38px;
+  height: 38px;
+}
+
+.online-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.online-name strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.online-name .free { color: var(--good); }
+.online-name .busy { color: var(--muted); }
+
+#onlineList button {
+  padding: 8px 12px;
+}
+
+#onlineEmpty {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+/* ---------- Microphone test ---------- */
+#micDialog {
+  width: min(380px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  text-align: left;
+}
+
+#micDialog h2 {
+  margin-top: 0;
+}
+
+#micDialog select,
+#micDialog button {
+  width: 100%;
+  margin-top: 10px;
+}
+
+#micDialog select {
+  padding: 10px;
+  font: inherit;
+  color: var(--text);
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+#testMeter {
+  height: 12px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 6px;
+}
+
+#testMeter span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: #22c55e;
+  transition: width 0.1s;
+}
+
+#testResult {
+  min-height: 3em;
+  font-size: 14px;
+}
+
+#testResult.good { color: var(--good); }
+#testResult.bad { color: var(--bad); }
+
+#micDialog details {
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+#micDialog summary {
+  cursor: pointer;
+}
+
+#micDialog li {
+  margin-top: 6px;
+}
+
+#micCheck button {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font-size: 13px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.2);
+  border: 0;
+  border-radius: 50%;
+}

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <!-- Screen 1: choose a username -->
@@ -44,6 +44,16 @@
     <div class="row center extras">
       <button id="notifyButton" type="button" class="secondary" hidden></button>
       <button type="button" class="secondary install" hidden><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i> <span>Install app</span></button>
+      <button id="testMicButton" type="button" class="secondary"><i class="fa-solid fa-microphone" aria-hidden="true"></i> <span>Test microphone</span></button>
+    </div>
+    <hr>
+    <div id="onlineBox">
+      <div class="online-head">
+        <strong>Online now <span id="onlineCount"></span></strong>
+        <label class="show-me"><input id="showMe" type="checkbox" checked> Show me</label>
+      </div>
+      <ul id="onlineList" aria-live="polite"></ul>
+      <p id="onlineEmpty" class="muted">Nobody else is online right now. Friends can still find you by your username.</p>
     </div>
     <hr>
     <form id="searchForm" class="stack">
@@ -95,6 +105,7 @@
           <i class="fa-solid fa-microphone" aria-hidden="true"></i>
           <div id="micMeter" role="img" aria-label="Your microphone level"><span></span></div>
           <select id="micSelect" aria-label="Choose microphone"></select>
+          <button id="micFix" type="button" aria-label="Test microphone" title="Test microphone"><i class="fa-solid fa-wrench" aria-hidden="true"></i></button>
         </div>
       </div>
 
@@ -178,6 +189,27 @@
     </div>
   </dialog>
 
+  <!-- Microphone test -->
+  <dialog id="micDialog" aria-labelledby="micTitle">
+    <h2 id="micTitle">Microphone test</h2>
+    <div id="testMeter" role="img" aria-label="Microphone level"><span></span></div>
+    <select id="testSelect" aria-label="Choose microphone"></select>
+    <p id="testResult" aria-live="polite"></p>
+    <button id="testScan" type="button"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> <span>Find my microphone</span></button>
+    <details>
+      <summary>Still silent? Check these</summary>
+      <ul>
+        <li><b>Windows:</b> Settings, Privacy &amp; security, Microphone. Turn on microphone access and "Let desktop apps access your microphone".</li>
+        <li><b>Windows:</b> Settings, System, Sound, Input. Pick your microphone and raise its volume.</li>
+        <li><b>Mac:</b> System Settings, Privacy &amp; Security, Microphone. Turn on your browser.</li>
+        <li>Some laptops have a microphone mute key (often F4 or Fn + a key).</li>
+        <li>Close other apps that use the microphone (Zoom, Teams, Discord, other tabs).</li>
+        <li>Headset users: in Windows Sound settings, set the headset as the input device.</li>
+      </ul>
+    </details>
+    <button id="testClose" type="button" class="secondary">Done</button>
+  </dialog>
+
   <!-- Full-screen picture viewer -->
   <dialog id="viewer" aria-labelledby="viewerName">
     <div class="viewer-top">
@@ -191,10 +223,12 @@
   <div id="toast" role="status" hidden></div>
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="script.js?v=7"></script>
-  <script src="files.js?v=7"></script>
-  <script src="voice.js?v=7"></script>
-  <script src="screen.js?v=7"></script>
-  <script src="app.js?v=7"></script>
+  <script src="script.js?v=8"></script>
+  <script src="files.js?v=8"></script>
+  <script src="voice.js?v=8"></script>
+  <script src="screen.js?v=8"></script>
+  <script src="app.js?v=8"></script>
+  <script src="mic.js?v=8"></script>
+  <script src="lobby.js?v=8"></script>
 </body>
 </html>
